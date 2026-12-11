@@ -152,6 +152,7 @@ export class Speaker {
     this.voiceURI = '';
     this.rate = 0.9;
     this.onState = () => {};
+    this.onSilent = () => {};
   }
 
   #voice() {
@@ -177,44 +178,86 @@ export class Speaker {
         resolve();
         return;
       }
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      const voice = this.#voice();
-      try {
-        if (voice) u.voice = voice;
-      } catch {
-        /* keep the default voice */
-      }
-      u.lang = voice?.lang || 'en-US';
-      u.rate = this.rate;
+      const token = {};
+      this.current = token;
       let done = false;
-      let guard = 0;
-      this.current = u;
+      let startCheck = 0;
       const finish = () => {
         if (done) return;
         done = true;
         clearTimeout(guard);
+        clearTimeout(startCheck);
         // A cancelled earlier utterance must not switch off the one now speaking.
-        if (this.current === u) {
+        if (this.current === token) {
           this.current = null;
+          this.finishCurrent = null;
           this.onState('idle');
         }
         resolve();
       };
-      u.onend = finish;
-      u.onerror = finish;
+      this.finishCurrent = finish;
+
+      const say = (withVoice) => {
+        if (done || this.current !== token) return;
+        const u = new SpeechSynthesisUtterance(text);
+        const voice = withVoice ? this.#voice() : null;
+        try {
+          if (voice) u.voice = voice;
+        } catch {
+          /* keep the default voice */
+        }
+        u.lang = voice?.lang || 'en-US';
+        u.rate = this.rate;
+        let started = false;
+        u.onstart = () => {
+          started = true;
+        };
+        u.onend = () => {
+          if (this.utterance === u) finish();
+        };
+        u.onerror = () => {
+          if (this.utterance !== u) return;
+          if (!started && withVoice && voice) say(false);
+          else finish();
+        };
+        this.utterance = u;
+        try {
+          speechSynthesis.speak(u);
+        } catch {
+          finish();
+          return;
+        }
+        // Nothing to hear after a while: the chosen voice may not work on this phone. Try the default voice once.
+        clearTimeout(startCheck);
+        startCheck = setTimeout(() => {
+          if (done || started || this.utterance !== u || speechSynthesis.speaking) return;
+          if (withVoice && voice) {
+            this.utterance = null;
+            speechSynthesis.cancel();
+            setTimeout(() => say(false), 200);
+          } else {
+            this.onSilent();
+            finish();
+          }
+        }, 2500);
+      };
+
       // Safari sometimes never reports the end of an utterance.
-      guard = setTimeout(finish, 5000 + (text.length * 110) / this.rate);
+      const guard = setTimeout(finish, 9000 + (text.length * 110) / this.rate);
       this.onState('speaking');
-      try {
-        speechSynthesis.speak(u);
-      } catch {
-        finish();
+      // Speaking straight after cancel() is unreliable in Safari: wait a moment if something was still playing.
+      if (speechSynthesis.speaking || speechSynthesis.pending) {
+        speechSynthesis.cancel();
+        setTimeout(() => say(true), 200);
+      } else {
+        say(true);
       }
     });
   }
 
   stop() {
-    if (canSpeak) speechSynthesis.cancel();
+    this.finishCurrent?.();
+    this.utterance = null;
+    if (canSpeak && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
   }
 }

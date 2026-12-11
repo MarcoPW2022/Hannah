@@ -46,13 +46,19 @@ function persist() {
 }
 
 let toastTimer = 0;
-function toast(text) {
+function toast(text, ms = 4500) {
   const t = $('#toast');
   t.textContent = text;
   t.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (t.hidden = true), 4500);
+  toastTimer = setTimeout(() => (t.hidden = true), ms);
 }
+
+const SOUND_TIPS = `Du hörst Hannah nicht?
+• Lautlos-Modus aus: Schalter oder Aktionstaste links am iPhone, oder im Kontrollzentrum die Glocke antippen.
+• Lautstärke hochdrehen, während Hannah spricht.
+• Bluetooth-Kopfhörer verbunden? Dann kommt der Ton dort.
+• In den Einstellungen mit „Probehören“ testen.`;
 
 /* ---------- setup ---------- */
 
@@ -592,6 +598,7 @@ function previewVoice() {
 function init() {
   for (const slot of document.querySelectorAll('[data-avatar]')) slot.innerHTML = avatarSVG();
   speaker.onState = (s) => $('#stage').classList.toggle('speaking', s === 'speaking');
+  speaker.onSilent = () => toast(SOUND_TIPS, 12000);
   applySpeakerSettings();
   onVoicesChanged(() => {
     if (!$('#settings').hidden) fillVoices();
@@ -609,6 +616,8 @@ function init() {
     if (!form.hidden) $('#typeInput').focus();
   });
   $('#typeForm').addEventListener('submit', onTypeSubmit);
+  $('#soundHelp').addEventListener('click', () => toast(SOUND_TIPS, 12000));
+  $('#toast').addEventListener('click', () => ($('#toast').hidden = true));
   $('#endBtn').addEventListener('click', endTalk);
   $('#doneBtn').addEventListener('click', renderHome);
   $('#settingsForm').addEventListener('submit', onSettingsSubmit);
