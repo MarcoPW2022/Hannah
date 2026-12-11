@@ -1,0 +1,16 @@
+{
+  "name": "hannah",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Hannah – persönliche Englisch-Sprechpartnerin (Web-App)",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=esm --minify --target=safari15 --outfile=app.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

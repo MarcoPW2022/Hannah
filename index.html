@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hannah</title>
+<meta name="description" content="Englisch sprechen üben mit Hannah, deiner persönlichen Gesprächspartnerin.">
+<meta name="theme-color" content="#2a6fdb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hannah">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* VOICE: relaxed, sunny, encouraging; a friend, never a school book.
+   IDEA: a video call with a friend on holiday: her face up top, subtitles below, one big talk button.
+   PICTURE: Hannah's illustrated portrait against a summer sky; her mouth moves while she speaks.
+   COLOUR and TYPE: sky blue band, white page, sun-yellow talk button, coral for corrections; the phone's rounded system font.
+   LAYOUT: one column, full-height app shell: blue band, conversation, dock with the talk button. */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --ink: #172033; --muted: #5a6478; --line: #e2e7ef;
+  --sky: #2a6fdb; --sky-deep: #1d58b8; --on-sky: #ffffff;
+  --sun: #ffc93c; --sun-ink: #2b2109;
+  --coral: #d9473a; --note: #fff1ed; --note-line: #ffd2c8;
+  --hbub: #eaf2ff; --mbub: #fff4d2; --field: #f4f6fa;
+  --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f141d; --ink: #edf1f7; --muted: #a2acbd; --line: #253043;
+    --sky: #1f55ad; --sky-deep: #17448d;
+    --coral: #ff8a76; --note: #2a1b19; --note-line: #4b2c27;
+    --hbub: #1a2538; --mbub: #2c2716; --field: #182030;
+  }
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--font); overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+h1 { font-size: 32px; line-height: 1.08; margin: 0; text-wrap: balance; font-weight: 700; }
+h2 { font-size: 20px; line-height: 1.2; margin: 0 0 10px; }
+p { margin: 0; }
+a { color: var(--sky); }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+.view { min-height: 100dvh; display: flex; flex-direction: column; max-width: 620px; margin: 0 auto; }
+.band { background: var(--sky); color: var(--on-sky); padding: calc(env(safe-area-inset-top) + 18px) max(20px, env(safe-area-inset-right)) 26px max(20px, env(safe-area-inset-left)); }
+.band a, .band .link { color: var(--on-sky); }
+.body { padding: 22px max(20px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 28px) max(20px, env(safe-area-inset-left)); display: grid; gap: 18px; align-content: start; flex: 1; }
+@media (min-width: 621px) { .view { border-inline: 1px solid var(--line); } }
+
+.avatar { width: 168px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 10px 30px rgb(0 0 0 / .18), 0 0 0 5px rgb(255 255 255 / .9); background: #cfe9ff; }
+.avatar svg { display: block; width: 100%; height: 100%; }
+.hero { display: grid; justify-items: center; text-align: center; gap: 14px; }
+.hero .sub { font-size: 17px; opacity: .92; max-width: 32ch; }
+.topbar { display: flex; justify-content: flex-end; min-height: 32px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 22px; border-radius: 999px; border: 0; font-weight: 700; font-size: 18px; }
+.btn.primary { background: var(--sun); color: var(--sun-ink); box-shadow: 0 6px 0 #e0a919; }
+.btn.primary:active { transform: translateY(3px); box-shadow: 0 3px 0 #e0a919; }
+.btn.primary:disabled { opacity: .6; }
+.btn.quiet { background: var(--field); color: var(--ink); min-height: 44px; font-size: 16px; font-weight: 600; }
+.btn.wide { width: 100%; }
+.ghost { background: rgb(255 255 255 / .16); color: var(--on-sky); border: 0; border-radius: 999px; min-height: 40px; padding: 6px 16px; font-weight: 600; font-size: 15px; }
+.link { background: none; border: 0; padding: 8px 0; color: var(--sky); font-weight: 600; font-size: 15px; min-height: 40px; }
+@media (prefers-color-scheme: dark) { .link { color: #8db8ff; } }
+
+label.field { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+.field input, .field select { width: 100%; min-height: 48px; border: 1px solid var(--line); background: var(--field); border-radius: 14px; padding: 10px 14px; font-size: 16px; font-weight: 400; }
+.field small { font-weight: 400; color: var(--muted); font-size: 14px; }
+.msgline { min-height: 1.5em; color: var(--coral); font-size: 15px; }
+details { background: var(--field); border-radius: 16px; padding: 4px 16px; }
+details summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+details ol { margin: 4px 0 14px; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
+.fine { font-size: 14px; color: var(--muted); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.topicset { border: 0; padding: 0; margin: 0; }
+.topicset legend { font-weight: 700; margin-bottom: 10px; font-size: 18px; padding: 0; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+.chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); font-weight: 600; font-size: 16px; }
+.chip input:checked + span { background: var(--sky); border-color: var(--sky); color: var(--on-sky); }
+.chip input:focus-visible + span { outline: 3px solid var(--sun); outline-offset: 2px; }
+.tips { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; color: var(--muted); font-size: 15px; }
+.tips li::before { content: "·"; margin-right: 8px; color: var(--sky); font-weight: 900; }
+.warn { background: var(--note); border: 1px solid var(--note-line); border-radius: 14px; padding: 12px 14px; font-size: 15px; }
+
+/* conversation */
+.talk { height: 100dvh; min-height: 0; }
+.call { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding-bottom: 18px; }
+.call .who { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.call .who strong { font-size: 19px; }
+.call .time { font-variant-numeric: tabular-nums; opacity: .85; font-size: 14px; display: block; }
+.call .end { justify-self: start; }
+#stage .avatar { width: 112px; transition: transform .3s; }
+#stage { position: relative; border-radius: 50%; }
+#stage::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid var(--sun); opacity: 0; }
+.speaking .mouth { animation: talk .22s ease-in-out infinite alternate; transform-origin: 100px 121px; transform-box: view-box; }
+#stage.speaking::after { animation: ring 1.4s ease-out infinite; }
+@keyframes talk { from { transform: scaleY(.55); } to { transform: scaleY(1.25); } }
+@keyframes ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.18); } }
+
+.log { list-style: none; margin: 0; padding: 18px max(16px, env(safe-area-inset-right)) 18px max(16px, env(safe-area-inset-left)); overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain; }
+.msg { max-width: 88%; border-radius: 20px; padding: 10px 14px; }
+.msg .text { font-size: 17px; }
+.msg.hannah { align-self: flex-start; background: var(--hbub); border-bottom-left-radius: 6px; }
+.msg.me { align-self: flex-end; background: var(--mbub); border-bottom-right-radius: 6px; }
+.msg.live { opacity: .7; font-style: italic; }
+.msg .actions { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 2px; }
+.msg .translation { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 16px; }
+.msg .tag { display: inline-block; font-size: 13px; font-weight: 700; color: var(--muted); }
+.msg.error { align-self: stretch; max-width: none; background: var(--note); border: 1px solid var(--note-line); }
+.msg.error .detail { font-size: 13px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+.note { margin-top: 10px; background: var(--bg); border: 1px solid var(--note-line); border-radius: 14px; padding: 8px 12px; }
+.note .label { display: block; font-size: 13px; font-weight: 700; color: var(--coral); }
+.note .better { font-weight: 700; }
+.note .said { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; font-size: 15px; }
+.note .why { font-size: 15px; color: var(--muted); margin-top: 2px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.word { display: inline-block; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 15px; }
+.word .de { color: var(--muted); }
+
+.dock { border-top: 1px solid var(--line); padding: 12px max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(16px, env(safe-area-inset-left)); display: grid; gap: 10px; background: var(--bg); }
+.controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.controls .side { justify-self: start; }
+.controls .side.right { justify-self: end; }
+.round { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--field); display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+.round[aria-pressed="true"] { background: var(--sky); border-color: var(--sky); color: var(--on-sky); }
+.round:disabled { opacity: .4; }
+.round svg { width: 24px; height: 24px; }
+.mic { width: 84px; height: 84px; border-radius: 50%; border: 0; background: var(--sun); color: var(--sun-ink); display: grid; place-items: center; box-shadow: 0 6px 0 #e0a919, 0 10px 24px rgb(0 0 0 / .15); position: relative; }
+.mic:active { transform: translateY(3px); box-shadow: 0 3px 0 #e0a919; }
+.mic:disabled { background: var(--field); box-shadow: none; color: var(--muted); }
+.mic svg { width: 34px; height: 34px; }
+.mic .i-stop, .mic .i-send, .mic .spin { display: none; }
+[data-state^="listening"] .mic { background: var(--coral); color: #fff; box-shadow: 0 6px 0 #a8352b; }
+[data-state^="listening"] .mic::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 3px solid var(--coral); animation: ring 1.2s ease-out infinite; }
+[data-state^="listening"] .mic .i-mic { display: none; }
+[data-state^="listening"] .mic .i-send { display: block; }
+[data-state="speaking"] .mic { background: var(--sky); color: #fff; box-shadow: 0 6px 0 var(--sky-deep); }
+[data-state="speaking"] .mic .i-mic { display: none; }
+[data-state="speaking"] .mic .i-stop { display: block; }
+[data-state="thinking"] .mic .i-mic { display: none; }
+[data-state="thinking"] .mic .spin { display: block; width: 30px; height: 30px; border-radius: 50%; border: 3px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.status { text-align: center; font-size: 15px; color: var(--muted); min-height: 1.5em; }
+.type { display: flex; gap: 8px; }
+.type input { flex: 1; min-height: 48px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); padding: 10px 16px; font-size: 16px; }
+.type button { min-height: 48px; }
+
+/* after the conversation */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stat { background: var(--field); border-radius: 16px; padding: 12px; display: grid; gap: 2px; }
+.stat strong { font-size: 22px; white-space: nowrap; }
+.stat span { font-size: 13px; color: var(--muted); }
+.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.plain .note { margin: 0; }
+.wordlist { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+
+/* settings */
+.row { display: flex; gap: 10px; align-items: end; }
+.row > :first-child { flex: 1; }
+input[type="range"] { width: 100%; accent-color: var(--sky); min-height: 44px; }
+.cost { display: flex; justify-content: space-between; align-items: baseline; background: var(--field); border-radius: 16px; padding: 14px 16px; }
+.cost strong { font-size: 22px; white-space: nowrap; }
+.danger { display: grid; gap: 10px; }
+.confirm { background: var(--note); border: 1px solid var(--note-line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 10px; }
+.confirm .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 130px); transform: translateX(-50%); width: min(92vw, 520px); background: #1c2433; color: #fff; padding: 12px 16px; border-radius: 16px; font-size: 15px; box-shadow: 0 10px 30px rgb(0 0 0 / .3); z-index: 10; }
+
+@media (max-height: 640px) {
+  #stage .avatar { width: 84px; }
+  .call { padding-bottom: 12px; }
+  .mic { width: 72px; height: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<section id="setup" class="view" hidden>
+  <div class="band hero">
+    <div class="avatar" data-avatar></div>
+    <h1>Willkommen! Ich bin Hannah.</h1>
+    <p class="sub">Mit mir übst du Englisch sprechen, ganz entspannt, so wie mit einer Freundin.</p>
+  </div>
+  <form id="setupForm" class="body" autocomplete="off">
+    <label class="field">Wie soll Hannah dich nennen?
+      <input id="setupName" type="text" autocomplete="given-name" placeholder="Dein Vorname" maxlength="40">
+    </label>
+    <label class="field">Dein API-Schlüssel von Anthropic
+      <input id="setupKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…">
+      <small>Er wird nur auf diesem Handy gespeichert und nur an Anthropic geschickt.</small>
+    </label>
+    <p id="setupMsg" class="msgline" role="status"></p>
+    <button id="setupBtn" class="btn primary wide" type="submit">Los geht's</button>
+    <details>
+      <summary>Wie bekomme ich einen Schlüssel?</summary>
+      <ol>
+        <li>Öffne <a href="https://platform.claude.com" rel="noopener">platform.claude.com</a> und melde dich an oder registriere dich.</li>
+        <li>Unter <strong>Billing</strong> eine Zahlungsart hinterlegen und Guthaben kaufen, zum Beispiel 5 $.</li>
+        <li>Unter <strong>Limits</strong> ein Monatslimit setzen, zum Beispiel 20 $. Dann kann nie mehr abgebucht werden.</li>
+        <li>Unter <strong>API Keys</strong> auf „Create Key“ tippen, Namen „Hannah“ eingeben, den Schlüssel kopieren und hier einfügen.</li>
+      </ol>
+    </details>
+    <p class="fine">Deine Gespräche bleiben auf diesem Handy. Anthropic verwendet Daten aus der API standardmäßig nicht zum Training.</p>
+  </form>
+</section>
+
+<section id="home" class="view" hidden>
+  <div class="band hero">
+    <div class="topbar" style="justify-self: stretch"><button id="openSettings" class="ghost" type="button">Einstellungen</button></div>
+    <div class="avatar" data-avatar></div>
+    <h1 id="homeTitle">Hi!</h1>
+    <p class="sub">Hannah freut sich auf euer Gespräch. Worüber wollt ihr heute reden?</p>
+  </div>
+  <div class="body">
+    <fieldset class="topicset">
+      <legend>Thema</legend>
+      <div id="topics" class="chips"></div>
+    </fieldset>
+    <p id="noMic" class="warn">Dieser Browser kann keine Sprache erkennen. Öffne Hannah am besten in Safari auf dem iPhone. Schreiben geht aber auch hier.</p>
+    <button id="startBtn" class="btn primary wide" type="button">Gespräch starten</button>
+    <ul class="tips">
+      <li>Etwa 10 bis 15 Minuten, ganz locker</li>
+      <li>Fehlt dir ein Wort, sag es einfach auf Deutsch</li>
+      <li>Hannah verbessert dich nebenbei, Erklärungen gibt's auf Deutsch</li>
+    </ul>
+    <p id="homeStats" class="fine"></p>
+  </div>
+</section>
+
+<section id="talk" class="view talk" data-state="idle" hidden>
+  <div class="band call">
+    <button id="endBtn" class="ghost end" type="button">Beenden</button>
+    <div class="who">
+      <div id="stage"><div class="avatar" data-avatar></div></div>
+      <div><strong>Hannah</strong><span id="timer" class="time">0:00</span></div>
+    </div>
+    <span></span>
+  </div>
+  <ol id="log" class="log" aria-live="polite"></ol>
+  <div class="dock">
+    <div class="controls">
+      <button id="deBtn" class="round side" type="button" aria-pressed="false" aria-label="Auf Deutsch sprechen, zum Beispiel um nach einem Wort zu fragen">DE</button>
+      <button id="micBtn" class="mic" type="button" aria-label="Sprechen">
+        <svg class="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>
+        <svg class="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor"/></svg>
+        <span class="spin" aria-hidden="true"></span>
+      </button>
+      <button id="kbBtn" class="round side right" type="button" aria-pressed="false" aria-label="Schreiben statt sprechen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M8 14h8"/></svg>
+      </button>
+    </div>
+    <p id="status" class="status" role="status"></p>
+    <form id="typeForm" class="type" hidden>
+      <input id="typeInput" type="text" placeholder="Auf Englisch schreiben …" autocomplete="off" enterkeyhint="send" aria-label="Antwort an Hannah">
+      <button class="btn quiet" type="submit">Senden</button>
+    </form>
+  </div>
+</section>
+
+<section id="done" class="view" hidden>
+  <div class="band hero">
+    <div class="avatar" data-avatar></div>
+    <h1 id="doneTitle">Gut gemacht!</h1>
+  </div>
+  <div class="body">
+    <div id="doneStats" class="stats"></div>
+    <div id="doneCorrectionsBlock">
+      <h2>Das kannst du dir merken</h2>
+      <ul id="doneCorrections" class="plain"></ul>
+    </div>
+    <div id="doneWordsBlock">
+      <h2>Deine neuen Wörter</h2>
+      <ul id="doneWords" class="wordlist"></ul>
+    </div>
+    <p id="doneEmpty" class="fine">Diesmal gab es nichts zu verbessern. Stark!</p>
+    <button id="doneBtn" class="btn primary wide" type="button">Fertig</button>
+  </div>
+</section>
+
+<section id="settings" class="view" hidden>
+  <div class="band"><h1>Einstellungen</h1></div>
+  <form id="settingsForm" class="body" autocomplete="off">
+    <label class="field">Dein Name
+      <input id="setName" type="text" maxlength="40" autocomplete="given-name">
+    </label>
+    <div class="row">
+      <label class="field">Hannahs Stimme
+        <select id="voice"></select>
+      </label>
+      <button id="previewVoice" class="btn quiet" type="button">Probehören</button>
+    </div>
+    <p class="fine">Schöner klingt eine Stimme in „hoher Qualität“. Lade sie auf dem iPhone unter Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Englisch herunter, zum Beispiel „Ava (Premium)“.</p>
+    <label class="field">Sprechtempo <output id="rateOut"></output>
+      <input id="rate" type="range" min="0.7" max="1.1" step="0.05">
+    </label>
+    <label class="field">KI-Modell
+      <select id="model"></select>
+      <small>Gilt ab dem nächsten Gespräch.</small>
+    </label>
+    <label class="field">Neuer API-Schlüssel <small id="keyInfo"></small>
+      <input id="setKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nur ausfüllen, um ihn zu ändern">
+    </label>
+    <div class="cost"><span>Kosten diesen Monat, ca.</span><strong id="monthCost">0,00 $</strong></div>
+    <p id="settingsMsg" class="msgline" role="status"></p>
+    <button class="btn primary wide" type="submit">Speichern</button>
+    <button id="settingsBack" class="btn quiet wide" type="button">Zurück ohne Speichern</button>
+    <div class="danger">
+      <button id="clearBtn" class="link" type="button">Alle Gespräche löschen</button>
+      <div id="confirmClear" class="confirm" hidden>
+        <p>Wirklich alle gespeicherten Gespräche löschen? Das geht nicht rückgängig.</p>
+        <div class="btns">
+          <button id="clearYes" class="btn quiet" type="button">Ja, löschen</button>
+          <button id="clearNo" class="btn quiet" type="button">Abbrechen</button>
+        </div>
+      </div>
+      <button id="forgetKey" class="link" type="button">API-Schlüssel von diesem Handy entfernen</button>
+    </div>
+  </form>
+</section>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
